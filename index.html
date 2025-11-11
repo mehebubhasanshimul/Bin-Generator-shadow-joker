@@ -1,0 +1,163 @@
+<!DOCTYPE html><html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shadow VCC Toolkit - SHADOW JOKER</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@600&display=swap');body {
+  margin: 0;
+  font-family: 'Orbitron', monospace;
+  color: #00ffcc;
+  background: url('https://iili.io/FRmZo4S.md.jpg') no-repeat center center fixed;
+  background-size: cover;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 30px 20px;
+}
+
+.container {
+  background-color: rgba(0, 0, 0, 0.75);
+  padding: 30px;
+  border-radius: 15px;
+  box-shadow: 0 0 25px #00ffcc;
+  max-width: 700px;
+  width: 100%;
+}
+
+.logo {
+  width: 120px;
+  border-radius: 50%;
+  border: 2px solid #00ffcc;
+  box-shadow: 0 0 10px #00ffcc;
+  margin-bottom: 20px;
+}
+
+h1 {
+  text-align: center;
+  font-size: 26px;
+  color: #00ffcc;
+  text-shadow: 0 0 15px #00ffcc;
+}
+
+input, button {
+  padding: 12px;
+  margin: 10px 5px;
+  font-size: 16px;
+  border-radius: 6px;
+  border: none;
+  outline: none;
+  width: 100%;
+  max-width: 400px;
+  box-shadow: 0 0 5px #00ffcc;
+}
+
+input {
+  background: #111;
+  color: #00ffcc;
+  border: 1px solid #00ffcc;
+}
+
+button {
+  background: #00ffcc;
+  color: #000;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+button:hover {
+  background: #00e6b8;
+}
+
+pre {
+  background: rgba(0,0,0,0.8);
+  padding: 20px;
+  border-radius: 10px;
+  width: 100%;
+  margin-top: 20px;
+  color: #00ffcc;
+  font-size: 15px;
+}
+
+.footer {
+  margin-top: 30px;
+  font-size: 14px;
+  color: #fff;
+  text-shadow: 0 0 5px #00ffcc;
+  text-align: center;
+}
+
+  </style>
+</head>
+<body>
+  <div class="container">
+    <center>
+      <img src="https://iili.io/FRmZo4S.md.jpg" alt="Logo" class="logo" />
+      <h1> SHADOW VCC TOOLKIT</h1>
+    </center><input id="bin" placeholder="Enter BIN (e.g. 414720)" maxlength="8" />
+<div>
+  <button onclick="generate()">Generate VCC</button>
+  <button onclick="checkBIN()">Check BIN Info</button>
+</div>
+
+<pre id="output">Result will show here...</pre>
+<div class="footer"> Crafted by <b>SHADOW JOKER</b> | For educational use only.</div>
+
+  </div>  <script>
+    function generateCard(bin) {
+      let cc = bin;
+      while (cc.length < 15) {
+        cc += Math.floor(Math.random() * 10);
+      }
+      let sum = 0, alt = false;
+      for (let i = cc.length - 1; i >= 0; i--) {
+        let n = parseInt(cc.charAt(i));
+        if (alt) {
+          n *= 2;
+          if (n > 9) n -= 9;
+        }
+        sum += n;
+        alt = !alt;
+      }
+      cc += ((10 - (sum % 10)) % 10);
+      let exp = `${String(Math.floor(Math.random() * 12) + 1).padStart(2, '0')}/2${Math.floor(Math.random() * 6) + 5}`;
+      let cvv = `${Math.floor(Math.random() * 900 + 100)}`;
+      return `${cc}|${exp}|${cvv}`;
+    }
+
+    function generate() {
+      const bin = document.getElementById("bin").value;
+      if (bin.length < 6) {
+        document.getElementById("output").innerText = " Please enter a valid BIN (6-8 digits).";
+        return;
+      }
+      let cards = "";
+      for (let i = 0; i < 10; i++) {
+        cards += generateCard(bin) + "\n";
+      }
+      document.getElementById("output").innerText = " Generated Cards:\n" + cards;
+    }
+
+    async function checkBIN() {
+      const bin = document.getElementById("bin").value;
+      if (bin.length < 6) {
+        document.getElementById("output").innerText = " Please enter a valid BIN.";
+        return;
+      }
+
+      try {
+        const res = await fetch(`https://shadowjoker-bin-proxy.vercel.app/api/bin/${bin}`);
+        if (!res.ok) throw new Error("Invalid BIN or server issue.");
+        const data = await res.json();
+        document.getElementById("output").innerText = ` BIN Info:\n
+Bank   : ${data.bank?.name || "N/A"}
+Country: ${data.country?.name || "N/A"} (${data.country?.emoji || ""})
+Scheme : ${data.scheme || "N/A"}
+Type   : ${data.type || "N/A"}
+Brand  : ${data.brand || "N/A"}`;
+      } catch (err) {
+        document.getElementById("output").innerText = " Error fetching BIN info.";
+      }
+    }
+  </script></body>
+</html>
